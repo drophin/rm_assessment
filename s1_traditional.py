@@ -41,7 +41,7 @@ import numpy as np
 
 # 可调参数
 TARGET_COLOR = "blue"   # 默认检测蓝色灯条；红方使用 --color red
-MIN_AREA = 100          # 轮廓面积下限，小于该值的轮廓不视为灯条
+MIN_AREA = 30          # 轮廓面积下限，小于该值的轮廓不视为灯条
 MIN_ASPECT = 2.0        # 灯条高宽比下限
 # HSV 颜色范围：H 为色相（0-179），S 为饱和度，V 为亮度。
 # 红色在色环两端，分两段区间；蓝色为单段区间。

@@ -1,0 +1,361 @@
+{
+  "project": "WDR 视觉组新人考核 - 自瞄视觉（传统路线）",
+  "assessment_date": "2026-11-28",
+  "measured_on": "2026-11-26 00:23 第一人称蓝方'3'场景；MIN_AREA=30；S1/S2 默认蓝色，不加 --color red",
+  "view_note": "俯视跟拍视角的旧数已作废：11-25 版模板里的静止 0.547 米、横向角 -14.06 度、平移 61/473 帧、绕行 2/523 帧、自转 0 帧弃用、S3 静止_e3 平均 0.035 米等一律不用",
+  "environment": {
+    "os": "Ubuntu 24.04",
+    "ros": "ROS 2 Jazzy",
+    "simulator": "Daedalus（bash ~/rm_assessment/run_daedalus.sh 启动，不用 cargo run）",
+    "image": "1280x960，rgb8，约 35 帧/秒",
+    "camera_K": "焦距 1158.82，中心 640, 480",
+    "tf": "map→odom，z = 0.85"
+  },
+  "dataset": {
+    "scenes": [
+      "静止3",
+      "平移3",
+      "自转4",
+      "绕行3",
+      "遮挡3"
+    ],
+    "topics": [
+      "/image_raw",
+      "/camera_info",
+      "/tf"
+    ],
+    "min_duration_s": 20,
+    "durations_s": {
+      "静止3": "待核对（须逐个跑 ros2 bag info）",
+      "平移3": "待核对",
+      "自转3": "待核对",
+      "绕行3": "待核对",
+      "遮挡3": "待核对"
+    },
+    "notes": "'3'场时长未逐个确认；自转4 已补录成功（见 s2_pnp 自转4 一节）"
+  },
+  "s1_detection_traditional": {
+    "method": "HSV 阈值 → 轮廓 → 灯条筛选配对 → 画框",
+    "color": "默认蓝色（当前是红方、打蓝方），不加 --color red",
+    "min_area": 30,
+    "min_area_note": "原 100 会把小灯条滤掉：二值图里明明有 5 根只检出 1 根、配对 0 对",
+    "still_scene": {
+      "scene": "静止3",
+      "light_bars_per_frame": 5,
+      "pairs_per_frame": 2,
+      "single_bars_per_frame": 1,
+      "latency_ms_note": "单帧 3-5ms"
+    },
+    "accuracy": null,
+    "accuracy_note": "待数：对着检测框图一张一张数，框对了记 1，漏了或框错了记 0，再除以总帧数",
+    "acceptance": "准确率 >= 0.90，CPU 单帧 <= 8ms",
+    "status": "速度通过，准确率待数"
+  },
+  "s2_pnp": {
+    "method": "solvePnPGeneric + IPPE，小装甲板模型 0.136m x 0.05603m",
+    "min_area": 30,
+    "acceptance": "距离误差 5% 以内，横向角误差 1 度以内，运动时没有翻转跳变",
+    "absolute_distance_error": null,
+    "absolute_distance_error_note": "待对照：要拿 /tf 里蓝方机器人真值比对，那一步还没接进来",
+    "scenes_2026_11_26_first_person_blue": {
+      "静止3": {
+        "frames": 462,
+        "pnp_solved": 462,
+        "solve_rate": "100%",
+        "distance_m": {
+          "mean": 2.202,
+          "std": 0.0
+        },
+        "lateral_angle_deg": {
+          "mean": 12.86,
+          "std": 0.0
+        },
+        "mean_reprojection_error_px": 0.24,
+        "latency_ms": {
+          "mean": 3.36,
+          "max": 5.64,
+          "note": "去掉第一帧后"
+        },
+        "note": "标准差 0.0 是仿真静止场景每帧画面完全相同所致，不是真实噪声"
+      },
+      "平移3": {
+        "frames": 391,
+        "pnp_solved": 319,
+        "solve_rate": "82%",
+        "distance_m": {
+          "mean": 1.86,
+          "std": 0.279
+        },
+        "lateral_angle_deg": {
+          "mean": 4.77,
+          "std": 13.08
+        },
+        "mean_reprojection_error_px": 0.43,
+        "latency_ms": {
+          "mean": 3.11,
+          "max": 4.56,
+          "note": "去掉第一帧后"
+        }
+      },
+      "绕行3": {
+        "frames": 578,
+        "pnp_solved": 447,
+        "solve_rate": "77%",
+        "distance_m": {
+          "mean": 1.678,
+          "std": 0.434
+        },
+        "lateral_angle_deg": {
+          "mean": 4.76,
+          "std": 15.04
+        },
+        "mean_reprojection_error_px": 0.72,
+        "latency_ms": {
+          "mean": 2.95,
+          "max": 3.6,
+          "note": "去掉第一帧后"
+        }
+      },
+      "遮挡3": {
+        "frames": 608,
+        "pnp_solved": 319,
+        "solve_rate": "52%",
+        "distance_m": {
+          "mean": 0.566,
+          "std": 0.508
+        },
+        "lateral_angle_deg": {
+          "mean": 6.5,
+          "std": 13.35
+        },
+        "mean_reprojection_error_px": 4.39,
+        "latency_ms": {
+          "mean": 2.9,
+          "max": 9.19,
+          "note": "去掉第一帧后；最慢一帧略超 8ms，平均 2.90ms"
+        },
+        "note": "距离标准差大是目标时隐时现、距离跳动所致，不能当稳定性看；稳定性看静止3"
+      },
+      "自转4": {
+        "frames": 1595,
+        "pnp_solved": 1595,
+        "solve_rate": "100%",
+        "distance_m": {
+          "mean": 0.865,
+          "std": 0.0
+        },
+        "lateral_angle_deg": {
+          "mean": -9.28,
+          "std": 0.0
+        },
+        "mean_reprojection_error_px": 1.68,
+        "latency_ms": {
+          "mean": 2.98,
+          "max": 7.7,
+          "note": "去掉第一帧后"
+        },
+        "note": "每帧只检出 1 对（车靠得近，0.865 米，一对灯条占满画面），S2 有 1 对就能算；标准差 0.0 是仿真每帧画面相同所致，不是真实噪声"
+      }
+    },
+    "status": "五场有数（自转4 已补录）"
+  },
+  "s3_kalman": {
+    "method": "卡尔曼滤波：读 S2 的 results.csv，距离和横向角换成平面位置，再平滑和预测",
+    "script": "s3_kalman.py（2026-11-24 写好，2026-11-26 凌晨在第一人称数据上跑过）",
+    "noise_tuning": "观测噪声按 11-23 静止场景 S2 实测标准差标定：距离 0.052 米、横向角 0.26 度",
+    "noise_tuning_note": "那是俯视数据；第一人称静止3 的标准差实为 0.0（帧相同），如实写，不改数",
+    "acceptance": "往后猜 100ms，位置差 0.08m 以内；目标丢了 30ms 内发现；遮挡 0.5 秒后 50ms 内重新找到",
+    "caveat": "30ms / 50ms 这两条比抽帧间隔（--every 3 约 86ms）还短，离线只能报到帧级精度，得用全速 bag 复核",
+    "prediction_error_m_100ms": {
+      "静止3": {
+        "frames": 462,
+        "valid": 462,
+        "lost": 0,
+        "mean": 0.0,
+        "within_0p08m": "100%",
+        "note": "一步预测误差 0.0、100% 在内，是仿真静止帧相同所致，不是真实稳定性，不能当真实成绩吹"
+      },
+      "平移3": {
+        "frames": 391,
+        "valid": 319,
+        "lost": 72,
+        "mean": 0.236,
+        "worst": 1.44,
+        "within_0p08m": "39%",
+        "note": "未达 0.08m 平均线"
+      },
+      "绕行3": {
+        "frames": 578,
+        "valid": 447,
+        "lost": 131,
+        "mean": 0.302,
+        "worst": 2.91,
+        "within_0p08m": "23.5%",
+        "note": "未达 0.08m 平均线"
+      },
+      "遮挡3": {
+        "frames": 608,
+        "valid": 319,
+        "mean": 0.219,
+        "worst": 39.26,
+        "within_0p08m": "79%",
+        "note": "最差 39.26 米是离群帧"
+      },
+      "自转4": {
+        "frames": 1595,
+        "valid": 1595,
+        "lost": 0,
+        "mean": 0.0,
+        "within_0p08m": "100%",
+        "note": "一步预测误差 0.0、100% 在内，是仿真每帧画面相同所致，不是真实稳定性，不能当真实成绩吹"
+      }
+    },
+    "lost_detection_ms": 85.7,
+    "lost_detection_note": "帧级精度（--every 3 一帧约 86ms）；30ms 验收须全速 bag 复核",
+    "retrack_ms_after_occlusion_0p5s": 85.7,
+    "retrack_note": "平移3、遮挡3 均为 85.7ms（帧级精度）；50ms 验收须全速 bag 复核",
+    "status": "真数据已跑：静止3 与自转4 的 0.0 是帧相同所致；其余运动场景均未达 0.08m 平均线；运动场景观测稀是数据问题，如实写"
+  },
+  "s4_planning": {
+    "script": "s4_planning.py（2026-11-25 备好，2026-11-26 已在真数据上跑过五场景）",
+    "input": "out_s3_out_s2_<场景>/results.csv（注意文件夹名是 out_s3_out_s2_静止3 这种）",
+    "acceptance": "25 米/秒弹速下首发命中 40% 以上；固定场景持续命中 60% 以上；端到端 30 帧/秒以上",
+    "fields_from_summary_json": {
+      "fire_frames": "开火帧数",
+      "fire_decision_rate": "满足开火条件的帧占比，不是命中率，别混着写",
+      "flight_time_s": {
+        "mean": "见 scenes 各场景",
+        "max": "见 scenes 各场景"
+      },
+      "lead_yaw_delta_deg": {
+        "mean": "见 scenes 各场景",
+        "max": "见 scenes 各场景"
+      },
+      "aim_pitch_deg": {
+        "mean": "见 scenes 各场景",
+        "max": "见 scenes 各场景"
+      },
+      "lead_distance_m": {
+        "mean": "见 scenes 各场景",
+        "max": "见 scenes 各场景"
+      }
+    },
+    "first_shot_hit_rate": null,
+    "sustained_hit_rate_fixed_scene": null,
+    "end_to_end_fps": null,
+    "hit_rate_note": "离线算不出来：须在 Daedalus 里真开火、数装甲板中弹数；保持 null 别编数",
+    "status": "已跑完五场景（2026-11-26 下午）；开火占比不是命中率，首发/持续命中率与端到端帧率离线算不出，保持 null",
+    "scenes": {
+      "静止3": {
+        "frames": 462,
+        "valid": 462,
+        "fire_frames": 461,
+        "fire_decision_rate": "100%",
+        "flight_time_s": {
+          "mean": 0.0881,
+          "max": 0.0881
+        },
+        "lead_yaw_delta_deg": {
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "aim_pitch_deg": {
+          "mean": 1.02,
+          "max": 1.02
+        }
+      },
+      "平移3": {
+        "frames": 391,
+        "valid": 319,
+        "fire_frames": 124,
+        "fire_decision_rate": "39%",
+        "flight_time_s": {
+          "mean": 0.07,
+          "max": 0.0977
+        },
+        "lead_yaw_delta_deg": {
+          "mean": 2.94,
+          "max": 23.17
+        },
+        "aim_pitch_deg": {
+          "mean": 0.8,
+          "max": 1.06
+        }
+      },
+      "绕行3": {
+        "frames": 578,
+        "valid": 447,
+        "fire_frames": 98,
+        "fire_decision_rate": "22%",
+        "flight_time_s": {
+          "mean": 0.0627,
+          "max": 0.1223
+        },
+        "lead_yaw_delta_deg": {
+          "mean": 3.84,
+          "max": 126.02
+        },
+        "aim_pitch_deg": {
+          "mean": 0.72,
+          "max": 1.34
+        }
+      },
+      "遮挡3": {
+        "frames": 608,
+        "valid": 319,
+        "fire_frames": 244,
+        "fire_decision_rate": "76%",
+        "flight_time_s": {
+          "mean": 0.0215,
+          "max": 0.1281
+        },
+        "lead_yaw_delta_deg": {
+          "mean": 2.02,
+          "max": 127.05
+        },
+        "aim_pitch_deg": {
+          "mean": 0.25,
+          "max": 1.25
+        }
+      },
+      "自转4": {
+        "frames": 1595,
+        "valid": 1595,
+        "fire_frames": 1594,
+        "fire_decision_rate": "100%",
+        "flight_time_s": {
+          "mean": 0.0346,
+          "max": 0.0346
+        },
+        "lead_yaw_delta_deg": {
+          "mean": 0.04,
+          "max": 0.04
+        },
+        "aim_pitch_deg": {
+          "mean": 0.39,
+          "max": 0.39
+        }
+      }
+    }
+  },
+  "task3_manual_gimbal": {
+    "topic": "/rm_gimbal/cmd",
+    "type": "rm_interfaces/msg/GimbalCmd",
+    "subscriber": "Daedalus simulator 节点（/robomaster 命名空间）",
+    "qos": "BEST_EFFORT / VOLATILE",
+    "note": "README 旧版写的 /armor_solver/cmd_gimbal 在此版本话题列表里不存在；手动云台节点还没写，发布者 0 个",
+    "status": "待做"
+  },
+  "one_click_replay_and_follow": {
+    "status": "待做（一键回放 bag + 云台跟随脚本）"
+  },
+  "honest_gaps": [
+    "S1 准确率还没数",
+    "S2 距离绝对误差还没拿 /tf 真值对照",
+    "'3'数据集 5 个 bag 的时长还没逐个用 ros2 bag info 核对",
+    "自转4 已补录成功（S2 1595/1595，S3 1595 有效 0 丢失）；自转3 的 0 帧是旧数据，已弃用",
+    "S3：除静止3（帧相同、误差 0.0 非真实）外，平移 0.236m、绕行 0.302m、遮挡 0.219m 均未达 0.08m 平均线；30ms/50ms 两项只能报帧级精度 85.7ms，须全速 bag 复核",
+    "S4 已跑完；手动云台节点、一键回放脚本还没做",
+    "11-25 版模板与 README 框架的俯视旧数已作废，不要再用"
+  ]
+}

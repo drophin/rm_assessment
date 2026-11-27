@@ -1,0 +1,7 @@
+frames/
+out_*/
+__pycache__/
+*.pyc
+.DS_Store
+dataset/
+runs/
